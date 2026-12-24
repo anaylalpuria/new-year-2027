@@ -12,7 +12,7 @@
 main{position:relative;z-index:1;min-height:100svh;display:flex;flex-direction:column;align-items:center;text-align:center;padding:26px 20px 50px}
 .top{width:min(100%,1050px);display:flex;align-items:center;justify-content:space-between;color:#e8d9b2;font-size:12px;letter-spacing:.2em;text-transform:uppercase}
 .brand{display:flex;gap:9px;align-items:center}.spark{color:var(--gold);font-size:18px}
-.controls{display:flex;gap:9px}.glass{border:1px solid #ffffff30;background:#ffffff0c;color:#fff;border-radius:30px;padding:10px 14px;font:500 12px 'DM Sans';cursor:pointer;backdrop-filter:blur(12px);transition:.2s}.glass:hover{background:#ffffff20;transform:translateY(-2px)}
+.controls{display:flex;gap:9px;flex-wrap:wrap;justify-content:flex-end}.glass{border:1px solid #ffffff30;background:#ffffff0c;color:#fff;border-radius:30px;padding:10px 14px;font:500 12px 'DM Sans';cursor:pointer;backdrop-filter:blur(12px);transition:.2s}.glass:hover{background:#ffffff20;transform:translateY(-2px)}
 .hero{margin:auto 0;width:min(100%,900px);padding:72px 0 58px}
 .eyebrow{font-size:11px;letter-spacing:.42em;text-transform:uppercase;color:var(--gold);margin-bottom:25px}
 h1{font-family:'Cormorant Garamond',serif;font-size:clamp(68px,13vw,150px);font-weight:500;line-height:.78;letter-spacing:-.055em;margin:0;text-shadow:0 0 35px #f6d88b33}
@@ -35,7 +35,7 @@ h1 span{display:block;color:var(--gold);font-size:1.25em;font-weight:600;letter-
 <body>
 <canvas id="sky" aria-hidden="true"></canvas>
 <main>
-<header class="top"><div class="brand"><span class="spark">✧</span> A NEW BEGINNING</div><div class="controls"><button class="glass" id="music" aria-label="Toggle music">♫ Sound off</button><button class="glass" id="burst">✦ Fireworks</button></div></header>
+<header class="top"><div class="brand"><span class="spark">✧</span> A NEW BEGINNING</div><div class="controls"><button class="glass" id="music" aria-label="Toggle music">♫ Christmas tune off</button><button class="glass" id="snow" aria-pressed="true">❄ Snow on</button><button class="glass" id="burst">✦ Fireworks</button></div></header>
 <section class="hero">
 <div class="eyebrow">A little sparkle • A whole lot of possibility</div>
 <h1>HAPPY NEW<span>YEAR 2027</span></h1>
@@ -47,7 +47,7 @@ h1 span{display:block;color:var(--gold);font-size:1.25em;font-weight:600;letter-
 <div class="time"><div class="num" id="minutes">00</div><div class="unit">Minutes</div></div>
 <div class="time"><div class="num" id="seconds">00</div><div class="unit">Seconds</div></div>
 </div>
-<div class="actions"><button class="primary" id="wish">✧ Open your New Year wish</button><button class="secondary" id="celebrate">Celebrate 2027 ✨</button></div>
+<div class="actions"><button class="primary" id="wish">✧ Open your New Year wish</button><button class="secondary" id="celebrate">Celebrate 2027 ✨</button><button class="secondary" id="surprise">A little surprise 🎁</button></div>
 </section>
 <footer class="bottom">Made for <b>new beginnings</b> · Wishing you wonder in 2027</footer>
 </main>
@@ -57,19 +57,27 @@ h1 span{display:block;color:var(--gold);font-size:1.25em;font-weight:600;letter-
 const $=id=>document.getElementById(id),target=new Date('2027-01-01T00:00:00+05:30').getTime();
 function tick(){let d=target-Date.now();if(d<=0){$('countLabel').textContent='A brand new year is here!';d=0;}const vals=[Math.floor(d/86400000),Math.floor(d%86400000/3600000),Math.floor(d%3600000/60000),Math.floor(d%60000/1000)];['days','hours','minutes','seconds'].forEach((id,i)=>$(id).textContent=String(vals[i]).padStart(2,'0'))}tick();setInterval(tick,1000);
 $('wish').onclick=()=>$('message').classList.add('show');$('close').onclick=()=>$('message').classList.remove('show');$('message').onclick=e=>{if(e.target===$('message'))$('message').classList.remove('show')};document.addEventListener('keydown',e=>{if(e.key==='Escape')$('message').classList.remove('show')});
-const canvas=$('sky'),ctx=canvas.getContext('2d');let w,h,particles=[],rockets=[],stars=[];const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
-function resize(){const ratio=Math.min(devicePixelRatio||1,2);w=innerWidth;h=innerHeight;canvas.width=w*ratio;canvas.height=h*ratio;ctx.setTransform(ratio,0,0,ratio,0,0);stars=Array.from({length:Math.min(110,Math.floor(w*h/9000))},()=>({x:Math.random()*w,y:Math.random()*h,r:Math.random()*1.3+.2,a:Math.random(),s:Math.random()*.012+.003}))}addEventListener('resize',resize);resize();
+const canvas=$('sky'),ctx=canvas.getContext('2d');let w,h,particles=[],rockets=[],stars=[],snowflakes=[],snowOn=true;const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
+function resize(){const ratio=Math.min(devicePixelRatio||1,2);w=innerWidth;h=innerHeight;canvas.width=w*ratio;canvas.height=h*ratio;ctx.setTransform(ratio,0,0,ratio,0,0);stars=Array.from({length:Math.min(110,Math.floor(w*h/9000))},()=>({x:Math.random()*w,y:Math.random()*h,r:Math.random()*1.3+.2,a:Math.random(),s:Math.random()*.012+.003}));snowflakes=Array.from({length:Math.min(120,Math.floor(w*h/7000))},()=>({x:Math.random()*w,y:Math.random()*h,r:Math.random()*2+1,v:Math.random()*.8+.35,drift:Math.random()*.7-.35}))}addEventListener('resize',resize);resize();
 const colors=['#ffe7a6','#f7bd68','#eaa7d6','#a9d9ff','#fff4dc','#c6b5ff'];
 function launch(x=Math.random()*w,y=h*.15+Math.random()*h*.4){rockets.push({x:Math.random()*w,y:h+10,tx:x,ty:y,v:4+Math.random()*2})}
 function explode(x,y){const color=colors[Math.floor(Math.random()*colors.length)],n=reduce?20:75;for(let i=0;i<n;i++){const a=Math.PI*2*i/n,spd=Math.random()*4+1;particles.push({x,y,vx:Math.cos(a)*spd,vy:Math.sin(a)*spd,life:55+Math.random()*35,max:90,color,size:Math.random()*2+1})}}
+$('snow').onclick=()=>{snowOn=!snowOn;$('snow').textContent=snowOn?'❄ Snow on':'❄ Snow off';$('snow').setAttribute('aria-pressed',String(snowOn))};
+canvas.style.pointerEvents='auto';canvas.addEventListener('pointerdown',e=>{if(e.target===canvas){explode(e.clientX,e.clientY)}});
 $('burst').onclick=()=>{for(let i=0;i<4;i++)setTimeout(()=>launch(w*(.2+Math.random()*.6),h*(.18+Math.random()*.38)),i*180)};
+const surprises=['May your days sparkle with kindness and laughter.','Wishing you cosy moments, bright ideas and beautiful memories.','May every little step lead to something wonderful.','Here’s a pocketful of joy for the year ahead!'];
+$('surprise').onclick=()=>{$('noteTitle').textContent='A little festive surprise';$('message').querySelectorAll('p')[0].textContent=surprises[Math.floor(Math.random()*surprises.length)];$('message').querySelectorAll('p')[1].textContent='Keep the wonder going. Happy holidays and Happy New Year!';$('message').classList.add('show');for(let i=0;i<3;i++)setTimeout(()=>launch(w*(.25+Math.random()*.5),h*(.2+Math.random()*.3)),i*160)};
 $('celebrate').onclick=()=>{for(let i=0;i<8;i++)setTimeout(()=>launch(w*(.12+Math.random()*.76),h*(.12+Math.random()*.48)),i*160);$('message').classList.add('show')};
 let last=0;function frame(t){ctx.clearRect(0,0,w,h);stars.forEach(s=>{s.a+=s.s;if(s.a>1||s.a<0)s.s*=-1;ctx.globalAlpha=.25+.65*Math.abs(Math.sin(s.a*Math.PI));ctx.fillStyle='#fff3d6';ctx.beginPath();ctx.arc(s.x,s.y,s.r,0,Math.PI*2);ctx.fill()});ctx.globalAlpha=1;
 if(!reduce&&t-last>850){if(Math.random()<.7)launch();last=t}
 rockets=rockets.filter(r=>{r.y-=r.v;r.x+=(r.tx-r.x)*.018;if(r.y<=r.ty){explode(r.x,r.y);return false}ctx.fillStyle='#ffe6a3';ctx.fillRect(r.x,r.y,2,7);return true});
+if(snowOn){ctx.fillStyle='rgba(255,255,255,.75)';snowflakes.forEach(s=>{s.y+=s.v;s.x+=s.drift+Math.sin((t+s.y)*.001)*.25;if(s.y>h+5){s.y=-5;s.x=Math.random()*w}if(s.x>w+5)s.x=-5;if(s.x< -5)s.x=w+5;ctx.beginPath();ctx.arc(s.x,s.y,s.r,0,Math.PI*2);ctx.fill()})}
 particles=particles.filter(p=>p.life-->0);particles.forEach(p=>{p.x+=p.vx;p.y+=p.vy;p.vy+=.045;p.vx*=.99;ctx.globalAlpha=Math.max(0,p.life/p.max);ctx.fillStyle=p.color;ctx.beginPath();ctx.arc(p.x,p.y,p.size,0,Math.PI*2);ctx.fill()});ctx.globalAlpha=1;requestAnimationFrame(frame)}requestAnimationFrame(frame);
-let audio=null,playing=false,oscillators=[];function soundOn(){const AC=window.AudioContext||window.webkitAudioContext;if(!AC)return;audio=new AC();const notes=[261.63,329.63,392,523.25];notes.forEach((freq,i)=>{const o=audio.createOscillator(),g=audio.createGain();o.type='sine';o.frequency.value=freq;g.gain.value=.018;o.connect(g);g.connect(audio.destination);o.start();oscillators.push({o,g,i})});playing=true;$('music').textContent='♫ Sound on'}
-function soundOff(){oscillators.forEach(({o})=>{try{o.stop()}catch(e){}});oscillators=[];if(audio){audio.close();audio=null}playing=false;$('music').textContent='♫ Sound off'}
+let audio=null,playing=false,musicTimer=null,musicStep=0;
+const melody=[659.25,783.99,880,783.99,698.46,659.25,587.33,659.25,698.46,783.99,659.25,587.33,523.25,587.33,659.25,587.33];
+function playBell(freq,duration=.34,when=0){if(!audio)return;const start=audio.currentTime+when,o=audio.createOscillator(),g=audio.createGain(),tail=audio.createGain();o.type='sine';o.frequency.setValueAtTime(freq,start);g.gain.setValueAtTime(.0001,start);g.gain.exponentialRampToValueAtTime(.075,start+.025);g.gain.exponentialRampToValueAtTime(.0001,start+duration);tail.gain.value=.24;o.connect(g);g.connect(tail);tail.connect(audio.destination);o.start(start);o.stop(start+duration+.03)}
+function soundOn(){const AC=window.AudioContext||window.webkitAudioContext;if(!AC)return;audio=new AC();playing=true;$('music').textContent='♫ Christmas tune on';musicStep=0;const playNext=()=>{if(!playing||!audio)return;playBell(melody[musicStep%melody.length],.42);if(musicStep%4===0)playBell(melody[musicStep%melody.length]/2,.58,.02);musicStep++};playNext();musicTimer=setInterval(playNext,470)}
+function soundOff(){if(musicTimer)clearInterval(musicTimer);musicTimer=null;if(audio){audio.close();audio=null}playing=false;$('music').textContent='♫ Christmas tune off'}
 $('music').onclick=()=>playing?soundOff():soundOn();
 })();
 </script>
